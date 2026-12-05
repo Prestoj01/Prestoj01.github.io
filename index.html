@@ -1327,7 +1327,15 @@
             await navigator.clipboard.writeText(copyBtn.dataset.copy);
             copyBtn.textContent = 'Copied ✓'; copyBtn.classList.add('done');
             status.textContent = 'Email address copied';
-          } catch (e) { copyBtn.textContent = 'Press ⌘C'; }
+          } catch (e) {
+            // Clipboard blocked: select the address so the visitor can copy it by hand.
+            const sel = getSelection(), range = document.createRange();
+            range.selectNodeContents(document.querySelector('.contact .email'));
+            sel.removeAllRanges(); sel.addRange(range);
+            const keys = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘C' : 'Ctrl+C';
+            copyBtn.textContent = 'Press ' + keys;
+            status.textContent = 'Email address selected. Press ' + keys + ' to copy it.';
+          }
           clearTimeout(timer);
           timer = setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('done'); status.textContent = ''; }, 2000);
         });
