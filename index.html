@@ -1234,8 +1234,14 @@
 
       if (!reduce) {
         // the marquee drifts on its own and speeds up with the scroll, in the scroll's direction
-        let lastY = scrollY, vel = 0, heading = 1;
-        (function loop() {
+        // it only runs while the strip is on screen
+        let lastY = scrollY, vel = 0, heading = 1, marqueeRaf = 0;
+        new IntersectionObserver(entries => {
+          const e = entries[entries.length - 1];
+          if (e.isIntersecting && !marqueeRaf) { lastY = scrollY; vel = 0; marqueeRaf = requestAnimationFrame(loop); }
+          else if (!e.isIntersecting) { cancelAnimationFrame(marqueeRaf); marqueeRaf = 0; }
+        }).observe(document.querySelector('.marquee'));
+        function loop() {
           const y = scrollY, dy = y - lastY; lastY = y;
           vel += (dy - vel) * 0.12;
           if (vel > 0.5) heading = 1; else if (vel < -0.5) heading = -1;
@@ -1246,8 +1252,8 @@
             if (m.x > 0) m.x -= m.half;
             m.el.style.transform = `translate3d(${m.x.toFixed(1)}px,0,0)`;
           });
-          requestAnimationFrame(loop);
-        })();
+          marqueeRaf = requestAnimationFrame(loop);
+        }
       }
 
       /* ── Pointer play: tilt, magnetic buttons, cursor label ─── */
