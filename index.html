@@ -547,6 +547,25 @@
     }
     @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
+    /* ── PRINT: plain ink on paper, nothing hidden, no motion layer ── */
+    @media print {
+      nav, .skip, .progress, .marquee, .topo, .cursor, .clip-toggle, .copy, .shot .clip, .trail, .hand.fav { display: none !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js [data-reveal], .js .snap-wrap, .js .split .w > span { opacity: 1 !important; transform: none !important; translate: none !important; }
+      .js .shot[data-clip] { clip-path: none !important; }
+      .js .shot img, .js .shot:not(.loaded) img { opacity: 1 !important; transform: none !important; }
+      .js .section-head::after { transform: none !important; }
+      body, .exp, .contact { background: #fff !important; }
+      .contact, .contact h2, .contact .email, .contact-sub, .contact .mono, footer, .footer-inner { color: var(--ink) !important; }
+      .contact .btn, .contact .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+      .hero-inner { min-height: 0; }
+      .section-pad { padding-top: var(--s-6); padding-bottom: var(--s-6); }
+      .exp-list { padding-left: 0; }
+      .hero::after { display: none; }
+      .exp-item, .work, .feature, .row, .hobby, .skills > div, .facts { break-inside: avoid; }
+      .section-head, h2, h3, h4 { break-after: avoid; break-inside: avoid; }
+    }
+
     /* ── REDUCED MOTION: everything still, everything visible ── */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
