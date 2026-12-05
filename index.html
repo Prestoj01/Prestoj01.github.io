@@ -282,6 +282,7 @@
     .section-pad { padding-top: clamp(var(--s-8), 10vw, var(--s-9)); padding-bottom: clamp(var(--s-8), 10vw, var(--s-9)); }
     .section-head { display: flex; align-items: center; gap: var(--s-4); margin-bottom: var(--s-7); }
     .section-head .mono { flex: none; }
+    .section-head h2.mono { line-height: inherit; }   /* section labels that are real headings keep the label look */
     .section-head::after { content: ''; flex: 1; height: 1px; background: var(--line); transform-origin: 0 50%; }
     .js .section-head::after { transform: scaleX(0); transition: transform 1.2s var(--ease) 0.15s; }
     .js .section-head.in::after { transform: none; }
@@ -724,14 +725,14 @@
   <!-- EXPERIENCE -->
   <section id="experience" class="exp">
     <div class="wrap section-pad">
-      <div class="section-head" data-reveal><span class="mono">Experience</span></div>
+      <div class="section-head" data-reveal><h2 class="mono">Experience</h2></div>
       <div class="exp-list" id="exp-list">
         <svg class="trail" aria-hidden="true"><path class="base" /><path class="done" /><g class="stops"></g><circle class="hiker" r="6" /></svg>
 
         <div class="exp-item" data-reveal>
           <div class="exp-date mono">Sep 2026 – Present</div>
           <div>
-            <div class="exp-title">AI &amp; Data Engineer<span class="exp-current">Current</span></div>
+            <h3 class="exp-title">AI &amp; Data Engineer<span class="exp-current">Current</span></h3>
             <div class="exp-company">Deloitte Consulting LLP · Hybrid</div>
             <ul class="exp-bullets">
               <li>Built a Python tool that converts benefits notice screenshots into editable Word docs, cutting an hour-plus process to seconds.</li>
@@ -745,7 +746,7 @@
         <div class="exp-item" data-reveal>
           <div class="exp-date mono">Jun 2025 – Jul 2025</div>
           <div>
-            <div class="exp-title">AI &amp; Data Engineering Summer Scholar</div>
+            <h3 class="exp-title">AI &amp; Data Engineering Summer Scholar</h3>
             <div class="exp-company">Deloitte Consulting LLP · Arlington, VA</div>
             <ul class="exp-bullets">
               <li>Built a Palantir Foundry pipeline integrating U.S. Air Force manpower data to model attrition and inform retention plans.</li>
@@ -758,7 +759,7 @@
         <div class="exp-item" data-reveal>
           <div class="exp-date mono">Jan 2025 – May 2025</div>
           <div>
-            <div class="exp-title">Generative AI &amp; Business Research Intern</div>
+            <h3 class="exp-title">Generative AI &amp; Business Research Intern</h3>
             <div class="exp-company">Clemson University Career Center · Clemson, SC</div>
             <ul class="exp-bullets">
               <li>Built custom GPTs for resume help, interview prep, and career guidance for a career center serving 500+ students in a semester.</li>
@@ -770,7 +771,7 @@
         <div class="exp-item" data-reveal>
           <div class="exp-date mono">Jan 2024 – Dec 2024</div>
           <div>
-            <div class="exp-title">Information Technology Intern</div>
+            <h3 class="exp-title">Information Technology Intern</h3>
             <div class="exp-company">Clemson University, Watt Family Innovation Center · Clemson, SC</div>
             <ul class="exp-bullets">
               <li>Built a RoomAlert system tracking temperature, humidity, and power in 10 server rooms with out-of-range alerts; now used by IT.</li>
@@ -785,7 +786,7 @@
   <!-- PROJECTS -->
   <section id="projects">
     <div class="wrap section-pad">
-      <div class="section-head" data-reveal><span class="mono">Selected work</span><button type="button" class="clip-toggle mono" aria-pressed="false" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause previews</span></button></div>
+      <div class="section-head" data-reveal><h2 class="mono">Selected work</h2><button type="button" class="clip-toggle mono" aria-pressed="false" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause previews</span></button></div>
 
       <article class="feature">
         <a class="shot" data-clip data-tilt data-cursor="Open" href="https://animal-tracker-map.prestonmeekins.workers.dev/" target="_blank" rel="noopener" aria-label="Open World Animal Tracker (opens in a new tab)">
