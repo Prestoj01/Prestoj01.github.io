@@ -567,6 +567,10 @@
       .hero::after { display: none; }
       .exp-item, .work, .feature, .row, .hobby, .skills > div, .facts { break-inside: avoid; }
       .section-head, h2, h3, h4 { break-after: avoid; break-inside: avoid; }
+      .footer-inner a[href="#top"] { display: none; }
+      /* links can't be clicked on paper, so print where LinkedIn and GitHub go */
+      .contact-links a[href^="http"]::after { content: '(' attr(href) ')'; margin-left: 0.35em; font-size: 0.85em; transform: none; }
+      .contact h2 em { color: var(--primary) !important; }   /* the pale gold is ~1.3:1 on white paper */
     }
 
     /* ── REDUCED MOTION: everything still, everything visible ── */
