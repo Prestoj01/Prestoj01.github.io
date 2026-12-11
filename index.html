@@ -139,7 +139,9 @@
     h1, h2, h3 { text-wrap: balance; }
     p, li { text-wrap: pretty; }
     ::selection { background: var(--accent); color: var(--ink); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+    /* Focus ring: blue on the light sections (gold there is only ~1.6:1), gold on the dark contact block. Both 3:1+. */
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 3px; }
+    .contact :focus-visible { outline-color: var(--accent-night); }
 
     .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
