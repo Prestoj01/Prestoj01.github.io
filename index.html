@@ -1053,7 +1053,7 @@
     </div>
     <footer>
       <div class="wrap footer-inner">
-        <span>© 2026 Preston Meekins</span>
+        <span>© <span id="year">2026</span> Preston Meekins</span>
         <a href="#top" class="link">Back to top</a>
       </div>
     </footer>
@@ -1070,6 +1070,10 @@
       const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+      /* Footer year stays current (the markup keeps a fallback year for no-JS visitors) */
+      const year = document.getElementById('year');
+      if (year) year.textContent = new Date().getFullYear();
 
       /* ── Reveal on scroll ───────────────────────────────────── */
       $$('[data-stagger]').forEach(group => $$('[data-reveal]', group).forEach((el, i) => el.style.setProperty('--i', i)));
