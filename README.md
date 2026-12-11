@@ -25,6 +25,7 @@ python3 -m http.server 8000
 | Path | What it is |
 | --- | --- |
 | `index.html` | The whole site |
+| `404.html` | Page GitHub Pages shows for any missing address (links are absolute, since it can be served at any depth) |
 | `Preston_Meekins_Resume.pdf` | Résumé linked from the hero and contact sections |
 | `images/` | Portrait, project screenshots (JPEG fallback + 800/1280/1920 px WebP) and `share.jpg` for link previews |
 | `media/` | Project preview clips (full size and `-sm` for phones) |
