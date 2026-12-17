@@ -433,8 +433,8 @@
     .clip-icon::before, .clip-icon::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; background: currentColor; border-radius: 1px; }
     .clip-icon::before { left: 0; }
     .clip-icon::after { right: 0; }
-    .clip-toggle[aria-pressed="true"] .clip-icon::before { width: 0; height: 0; left: 1px; background: none; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; border-radius: 0; }
-    .clip-toggle[aria-pressed="true"] .clip-icon::after { display: none; }
+    .clip-toggle[data-paused] .clip-icon::before { width: 0; height: 0; left: 1px; background: none; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; border-radius: 0; }
+    .clip-toggle[data-paused] .clip-icon::after { display: none; }
 
     .feature { margin-bottom: var(--s-9); perspective: 1400px; }
     .feature .shot { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -837,7 +837,7 @@
   <!-- PROJECTS -->
   <section id="projects">
     <div class="wrap section-pad">
-      <div class="section-head" data-reveal><h2 class="mono">Selected work</h2><button type="button" class="clip-toggle mono" aria-pressed="false" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause previews</span></button></div>
+      <div class="section-head" data-reveal><h2 class="mono">Selected work</h2><button type="button" class="clip-toggle mono" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause previews</span></button></div>
 
       <article class="feature">
         <a class="shot" data-clip data-tilt data-cursor="Open" href="https://animal-tracker-map.prestonmeekins.workers.dev/" target="_blank" rel="noopener" aria-label="Open World Animal Tracker (opens in a new tab)">
@@ -1364,7 +1364,8 @@
         previews.forEach(v => { loader.observe(v); watcher.observe(v); });
         document.addEventListener('visibilitychange', () => previews.forEach(sync));
         const render = () => {
-          toggle.setAttribute('aria-pressed', String(paused));
+          // the label names the action, so no aria-pressed ("Play previews, pressed" read as the opposite)
+          toggle.toggleAttribute('data-paused', paused);
           toggle.querySelector('.clip-label').textContent = paused ? 'Play previews' : 'Pause previews';
         };
         toggle.hidden = false; render();

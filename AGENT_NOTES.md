@@ -3,6 +3,34 @@
 Notes from the daily code-improvement agent. Newest entry first. The date on the latest entry is
 how the agent decides which repo to work on next.
 
+## 2026-12-17
+
+Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and
+320 px), reduced-motion and no-JavaScript (no console errors, every reveal shown, no sideways
+overflow), plus full-page pixel diffs with the contour seed fixed to confirm the look did not
+change. Targeted scripts for the previews button (paused/unpaused, downloads, accessible name)
+and for keyboard focus under the sticky nav.
+
+Changes:
+- "Pause previews" button no longer shows for reduced-motion, Save-Data or no-JS visitors
+  (`display: inline-flex` was overriding `hidden`).
+- Preview clips don't download while previews are paused; pressing Play loads them.
+- `scroll-padding-top` keeps keyboard focus clear of the sticky nav (backwards Tab hid project
+  links under it). Sections cancel it with a negative `scroll-margin`, so nav-link jumps land
+  where they did before.
+- "Current" badge is read as a separate word ("AI & Data Engineer — Current").
+- Previews button dropped `aria-pressed` (paused state read as "Play previews, pressed"); the icon
+  now keys off `data-paused`.
+
+Ideas for later:
+- Pause-motion proposal (#1) still waiting on Preston.
+- Checked re-encoding the 2000 px JPEG fallbacks: ~40% smaller at q82, but they are text-heavy
+  screenshots, chroma subsampling blurs colored text, and only browsers without WebP load them.
+  Not worth it.
+- Font weight trim and self-hosting still need a session that can reach fonts.googleapis.com.
+- The script reads `prefers-reduced-motion` once; turning it on while the page is open stops CSS
+  motion but not the canvases, marquee or clips until reload.
+
 ## 2026-12-11
 
 Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and
