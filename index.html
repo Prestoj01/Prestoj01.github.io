@@ -124,6 +124,10 @@
     }
 
     html { scroll-behavior: smooth; }
+    /* Keep keyboard focus clear of the sticky nav (WCAG 2.4.11). Sections cancel it out so the
+       nav links still land where they always have. */
+    html { scroll-padding-top: 72px; }
+    section[id] { scroll-margin-top: -72px; }
     body {
       background: var(--paper);
       color: var(--body);
@@ -543,7 +547,8 @@
       .nav-inner { flex-wrap: wrap; row-gap: var(--s-2); padding-top: var(--s-3); padding-bottom: var(--s-2); }
       .nav-links { width: 100%; justify-content: space-between; gap: var(--s-4); font-size: 0.8125rem; }
       .nav-links a { display: inline-block; padding: var(--s-2) 0; }
-      section[id] { scroll-margin-top: 92px; }
+      html { scroll-padding-top: 100px; }
+      section[id] { scroll-margin-top: -8px; }   /* 100 - 8 = the 92px offset the nav links have always used here */
       .skills { grid-template-columns: 1fr; }
       .hobbies { grid-template-columns: repeat(2, 1fr); }
       .facts li { grid-template-columns: 1fr; gap: var(--s-1); }
