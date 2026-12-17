@@ -1345,9 +1345,12 @@
         const onScreen = new Set();
         const sync = v => (!paused && onScreen.has(v) && !document.hidden) ? v.play().catch(() => {}) : v.pause();
         previews.forEach(v => v.addEventListener('playing', () => v.parentElement.classList.add('playing')));
+        // clips download once they come near the screen, but not while previews are paused
+        const near = new Set();
+        const load = v => { if (!paused && !v.getAttribute('src')) { v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); } };
         const loader = new IntersectionObserver(es => es.forEach(e => {
           if (!e.isIntersecting) return;
-          const v = e.target; v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); loader.unobserve(v);
+          near.add(e.target); load(e.target); loader.unobserve(e.target);
         }), { rootMargin: '400px 0px' });
         const watcher = new IntersectionObserver(es => es.forEach(e => {
           e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
@@ -1363,7 +1366,7 @@
         toggle.addEventListener('click', () => {
           paused = !paused;
           try { localStorage.setItem('previewsPaused', paused ? '1' : '0'); } catch (e) {}
-          render(); previews.forEach(sync);
+          render(); near.forEach(load); previews.forEach(sync);
         });
       } else {
         previews.forEach(v => v.parentElement.removeChild(v));   // stills only
