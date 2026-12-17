@@ -417,6 +417,7 @@
     .shot:hover .clip { transform: scale(1.035); }
 
     .section-head .clip-toggle { order: 3; }
+    .clip-toggle[hidden] { display: none; }   /* the display rule below would otherwise override the hidden attribute */
     .clip-toggle {
       display: inline-flex; align-items: center; gap: var(--s-2);
       padding: 0.35rem 0.75rem; border: 1px solid var(--line); border-radius: 999px;
