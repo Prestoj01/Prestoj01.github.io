@@ -227,6 +227,10 @@
     }
     .nav-links a:hover, .nav-links a[aria-current="true"] { color: var(--ink); }
     .nav-links a[aria-current="true"] { background-size: 100% 2px; }
+    .nav-links { margin-left: auto; }
+    .nav-inner .motion-toggle { margin-left: var(--s-5); margin-block: -4px; padding: 0.25rem 0.65rem; white-space: nowrap; }
+    /* "Pause motion" stops everything that moves on its own (WCAG 2.2.2) */
+    .motion-paused .ping::after, .motion-paused .hobby svg * { animation-play-state: paused !important; }
 
     /* ── HERO ────────────────────────────────── */
     .hero { position: relative; isolation: isolate; }
@@ -547,6 +551,8 @@
       .nav-inner { flex-wrap: wrap; row-gap: var(--s-2); padding-top: var(--s-3); padding-bottom: var(--s-2); }
       .nav-links { width: 100%; justify-content: space-between; gap: var(--s-4); font-size: 0.8125rem; }
       .nav-links a { display: inline-block; padding: var(--s-2) 0; }
+      .nav-links { order: 2; }
+      .nav-inner .motion-toggle { order: 1; margin-left: auto; }
       html { scroll-padding-top: 100px; }
       section[id] { scroll-margin-top: -8px; }   /* 100 - 8 = the 92px offset the nav links have always used here */
       .skills { grid-template-columns: 1fr; }
@@ -605,6 +611,7 @@
         <li><a href="#projects">Projects</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
+      <button type="button" class="clip-toggle motion-toggle mono" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause motion</span></button>
     </div>
   </nav>
 
@@ -1082,6 +1089,17 @@
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
+      /* ── Pause motion (WCAG 2.2.2): one switch for everything that moves on its own ── */
+      const motion = { paused: false, subs: [] };
+      try { motion.paused = localStorage.getItem('motionPaused') === '1'; } catch (e) {}
+      const onMotion = fn => motion.subs.push(fn);
+      const setMotion = v => {
+        motion.paused = v;
+        root.classList.toggle('motion-paused', v);
+        motion.subs.forEach(fn => fn(v));
+      };
+      root.classList.toggle('motion-paused', motion.paused);
+
       /* Footer year stays current (the markup keeps a fallback year for no-JS visitors) */
       const year = document.getElementById('year');
       if (year) year.textContent = new Date().getFullYear();
@@ -1203,8 +1221,9 @@
           amp += (ampTarget - amp) * 0.06;
           draw();
         };
-        const start = () => { if (!raf && visible && !reduce && !document.hidden) raf = requestAnimationFrame(frame); };
+        const start = () => { if (!raf && visible && !reduce && !motion.paused && !document.hidden) raf = requestAnimationFrame(frame); };
         const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+        onMotion(p => p ? stop() : start());
 
         new ResizeObserver(resize).observe(host);
         new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(host);
@@ -1290,12 +1309,18 @@
       if (!reduce) {
         // the marquee drifts on its own and speeds up with the scroll, in the scroll's direction
         // it only runs while the strip is on screen
-        let lastY = scrollY, vel = 0, heading = 1, marqueeRaf = 0;
+        // and it holds still while motion is paused
+        let lastY = scrollY, vel = 0, heading = 1, marqueeRaf = 0, marqueeOnScreen = false;
+        const runMarquee = () => {
+          if (marqueeOnScreen && !motion.paused) {
+            if (!marqueeRaf) { lastY = scrollY; vel = 0; marqueeRaf = requestAnimationFrame(loop); }
+          } else { cancelAnimationFrame(marqueeRaf); marqueeRaf = 0; }
+        };
         new IntersectionObserver(entries => {
-          const e = entries[entries.length - 1];
-          if (e.isIntersecting && !marqueeRaf) { lastY = scrollY; vel = 0; marqueeRaf = requestAnimationFrame(loop); }
-          else if (!e.isIntersecting) { cancelAnimationFrame(marqueeRaf); marqueeRaf = 0; }
+          marqueeOnScreen = entries[entries.length - 1].isIntersecting;
+          runMarquee();
         }).observe(document.querySelector('.marquee'));
+        onMotion(runMarquee);
         function loop() {
           const y = scrollY, dy = y - lastY; lastY = y;
           vel += (dy - vel) * 0.12;
@@ -1343,7 +1368,7 @@
       const saveData = navigator.connection && navigator.connection.saveData;
       const narrow = matchMedia('(max-width: 700px)').matches;   // phones get the 480p clips
       const previews = $$('.shot .clip');
-      const toggle = document.querySelector('.clip-toggle');
+      const toggle = document.querySelector('.section-head .clip-toggle');
       if (previews.length && !reduce && !saveData && 'IntersectionObserver' in window) {
         let paused = false;
         try { paused = localStorage.getItem('previewsPaused') === '1'; } catch (e) {}
@@ -1376,6 +1401,22 @@
         });
       } else {
         previews.forEach(v => v.parentElement.removeChild(v));   // stills only
+      }
+
+      /* ── Pause motion button (hidden when the visitor already asks for reduced motion) ── */
+      const motionBtn = document.querySelector('.motion-toggle');
+      if (motionBtn && !reduce) {
+        const renderMotion = () => {
+          // the label names the action, so no aria-pressed (same as the previews button)
+          motionBtn.toggleAttribute('data-paused', motion.paused);
+          motionBtn.querySelector('.clip-label').textContent = motion.paused ? 'Play motion' : 'Pause motion';
+        };
+        onMotion(renderMotion);
+        motionBtn.hidden = false; renderMotion();
+        motionBtn.addEventListener('click', () => {
+          setMotion(!motion.paused);
+          try { localStorage.setItem('motionPaused', motion.paused ? '1' : '0'); } catch (e) {}
+        });
       }
 
       /* Icons only animate while their tile is on screen */
