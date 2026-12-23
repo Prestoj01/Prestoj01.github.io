@@ -3,6 +3,31 @@
 Notes from the daily code-improvement agent. Newest entry first. The date on the latest entry is
 how the agent decides which repo to work on next.
 
+## 2026-12-23
+
+Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and
+320 px), reduced-motion, Save-Data and no-JavaScript (no console errors, no sideways overflow, nav
+height unchanged, section layout compared box by box against the previous commit). Scripted tests
+for the new button: marquee, contour canvases, ping, hobby icons and clips all stop and resume,
+paused clips don't download, the setting survives a reload, the old `previewsPaused` setting
+carries over, and reduced motion switched on/off mid-visit stops/resumes the JS loops. axe-core
+scan of `index.html` and `404.html`: no violations.
+
+Changes (approved proposal #1, closed):
+- "Pause motion" button in the sticky nav (WCAG 2.2.2) stops the marquee, contour lines, hobby
+  icons and the location ping. Hidden for reduced-motion and no-JS visitors.
+- It also pauses the project previews; the separate "Pause previews" button is gone (Selected
+  work heading is 7 px shorter as a result). Old "previews paused" choice carries over.
+- Turning reduced motion on while the page is open now stops the canvases, marquee and clips too.
+- README: how the motion switch works for future code.
+
+Ideas for later:
+- Font weight trim and self-hosting still need a session that can reach fonts.googleapis.com.
+- Tilt, magnetic buttons and the cursor label only move with the pointer, so they were left out of
+  Pause motion on purpose.
+- Turning reduced motion *off* mid-visit resumes the loops, but if the page loaded with it on, the
+  reveal and parallax code was never set up; a reload is needed. Fine as is.
+
 ## 2026-12-17
 
 Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and

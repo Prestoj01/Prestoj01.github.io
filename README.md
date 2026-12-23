@@ -12,6 +12,10 @@ Portfolio website for Preston Meekins, live at <https://prestoj01.github.io/>.
   no content stays hidden.
 - Visitors who ask for reduced motion get a still page, and phones get the smaller 480p preview
   videos (`media/*-sm.mp4`).
+- A "Pause motion" button in the nav stops everything that moves on its own (marquee, contour
+  canvases, hobby icons, location ping and preview videos) and is remembered in `localStorage`
+  (`motionPaused`). In the script, anything new that loops should check `still()` and register
+  with `onMotion()` so the button and a mid-visit reduced-motion switch both stop it.
 
 ## Preview locally
 
