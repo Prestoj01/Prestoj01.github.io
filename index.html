@@ -1099,9 +1099,14 @@
       const setMotion = v => {
         motion.paused = v;
         root.classList.toggle('motion-paused', v);
-        motion.subs.forEach(fn => fn(v));
+        motion.subs.forEach(fn => fn());
       };
       root.classList.toggle('motion-paused', motion.paused);
+      // `reduce` is read once at load; this catches reduced motion being turned on later,
+      // so the canvases, marquee and clips stop too (CSS already stops its own animations)
+      const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+      const still = () => motion.paused || reduceMQ.matches;
+      if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', () => motion.subs.forEach(fn => fn()));
 
       /* Footer year stays current (the markup keeps a fallback year for no-JS visitors) */
       const year = document.getElementById('year');
@@ -1224,9 +1229,9 @@
           amp += (ampTarget - amp) * 0.06;
           draw();
         };
-        const start = () => { if (!raf && visible && !reduce && !motion.paused && !document.hidden) raf = requestAnimationFrame(frame); };
+        const start = () => { if (!raf && visible && !reduce && !still() && !document.hidden) raf = requestAnimationFrame(frame); };
         const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-        onMotion(p => p ? stop() : start());
+        onMotion(() => still() ? stop() : start());
 
         new ResizeObserver(resize).observe(host);
         new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(host);
@@ -1315,7 +1320,7 @@
         // and it holds still while motion is paused
         let lastY = scrollY, vel = 0, heading = 1, marqueeRaf = 0, marqueeOnScreen = false;
         const runMarquee = () => {
-          if (marqueeOnScreen && !motion.paused) {
+          if (marqueeOnScreen && !still()) {
             if (!marqueeRaf) { lastY = scrollY; vel = 0; marqueeRaf = requestAnimationFrame(loop); }
           } else { cancelAnimationFrame(marqueeRaf); marqueeRaf = 0; }
         };
@@ -1373,11 +1378,11 @@
       const previews = $$('.shot .clip');
       if (previews.length && !reduce && !saveData && 'IntersectionObserver' in window) {
         const onScreen = new Set();
-        const sync = v => (!motion.paused && onScreen.has(v) && !document.hidden) ? v.play().catch(() => {}) : v.pause();
+        const sync = v => (!still() && onScreen.has(v) && !document.hidden) ? v.play().catch(() => {}) : v.pause();
         previews.forEach(v => v.addEventListener('playing', () => v.parentElement.classList.add('playing')));
         // clips download once they come near the screen, but not while motion is paused
         const near = new Set();
-        const load = v => { if (!motion.paused && !v.getAttribute('src')) { v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); } };
+        const load = v => { if (!still() && !v.getAttribute('src')) { v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); } };
         const loader = new IntersectionObserver(es => es.forEach(e => {
           if (!e.isIntersecting) return;
           near.add(e.target); load(e.target); loader.unobserve(e.target);
@@ -1399,11 +1404,12 @@
       if (motionBtn && !reduce) {
         const renderMotion = () => {
           // the label names the action, so no aria-pressed ("Play motion, pressed" reads as the opposite)
+          motionBtn.hidden = reduceMQ.matches;   // nothing left to pause
           motionBtn.toggleAttribute('data-paused', motion.paused);
           motionBtn.querySelector('.clip-label').textContent = motion.paused ? 'Play motion' : 'Pause motion';
         };
         onMotion(renderMotion);
-        motionBtn.hidden = false; renderMotion();
+        renderMotion();
         motionBtn.addEventListener('click', () => {
           setMotion(!motion.paused);
           try { localStorage.setItem('motionPaused', motion.paused ? '1' : '0'); } catch (e) {}
