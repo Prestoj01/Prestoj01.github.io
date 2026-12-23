@@ -424,7 +424,6 @@
     .shot.playing .clip { opacity: 1; }
     .shot:hover .clip { transform: scale(1.035); }
 
-    .section-head .clip-toggle { order: 3; }
     .clip-toggle[hidden] { display: none; }   /* the display rule below would otherwise override the hidden attribute */
     .clip-toggle {
       display: inline-flex; align-items: center; gap: var(--s-2);
@@ -844,7 +843,7 @@
   <!-- PROJECTS -->
   <section id="projects">
     <div class="wrap section-pad">
-      <div class="section-head" data-reveal><h2 class="mono">Selected work</h2><button type="button" class="clip-toggle mono" hidden><span class="clip-icon" aria-hidden="true"></span><span class="clip-label">Pause previews</span></button></div>
+      <div class="section-head" data-reveal><h2 class="mono">Selected work</h2></div>
 
       <article class="feature">
         <a class="shot" data-clip data-tilt data-cursor="Open" href="https://animal-tracker-map.prestonmeekins.workers.dev/" target="_blank" rel="noopener" aria-label="Open World Animal Tracker (opens in a new tab)">
@@ -1091,7 +1090,11 @@
 
       /* ── Pause motion (WCAG 2.2.2): one switch for everything that moves on its own ── */
       const motion = { paused: false, subs: [] };
-      try { motion.paused = localStorage.getItem('motionPaused') === '1'; } catch (e) {}
+      try {
+        const saved = localStorage.getItem('motionPaused');
+        // visitors who paused the old "Pause previews" button stay paused
+        motion.paused = saved === null ? localStorage.getItem('previewsPaused') === '1' : saved === '1';
+      } catch (e) {}
       const onMotion = fn => motion.subs.push(fn);
       const setMotion = v => {
         motion.paused = v;
@@ -1368,16 +1371,13 @@
       const saveData = navigator.connection && navigator.connection.saveData;
       const narrow = matchMedia('(max-width: 700px)').matches;   // phones get the 480p clips
       const previews = $$('.shot .clip');
-      const toggle = document.querySelector('.section-head .clip-toggle');
       if (previews.length && !reduce && !saveData && 'IntersectionObserver' in window) {
-        let paused = false;
-        try { paused = localStorage.getItem('previewsPaused') === '1'; } catch (e) {}
         const onScreen = new Set();
-        const sync = v => (!paused && onScreen.has(v) && !document.hidden) ? v.play().catch(() => {}) : v.pause();
+        const sync = v => (!motion.paused && onScreen.has(v) && !document.hidden) ? v.play().catch(() => {}) : v.pause();
         previews.forEach(v => v.addEventListener('playing', () => v.parentElement.classList.add('playing')));
-        // clips download once they come near the screen, but not while previews are paused
+        // clips download once they come near the screen, but not while motion is paused
         const near = new Set();
-        const load = v => { if (!paused && !v.getAttribute('src')) { v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); } };
+        const load = v => { if (!motion.paused && !v.getAttribute('src')) { v.src = (narrow && v.dataset.smallSrc) || v.dataset.src; v.load(); } };
         const loader = new IntersectionObserver(es => es.forEach(e => {
           if (!e.isIntersecting) return;
           near.add(e.target); load(e.target); loader.unobserve(e.target);
@@ -1388,17 +1388,8 @@
         }), { threshold: 0.35 });
         previews.forEach(v => { loader.observe(v); watcher.observe(v); });
         document.addEventListener('visibilitychange', () => previews.forEach(sync));
-        const render = () => {
-          // the label names the action, so no aria-pressed ("Play previews, pressed" read as the opposite)
-          toggle.toggleAttribute('data-paused', paused);
-          toggle.querySelector('.clip-label').textContent = paused ? 'Play previews' : 'Pause previews';
-        };
-        toggle.hidden = false; render();
-        toggle.addEventListener('click', () => {
-          paused = !paused;
-          try { localStorage.setItem('previewsPaused', paused ? '1' : '0'); } catch (e) {}
-          render(); near.forEach(load); previews.forEach(sync);
-        });
+        // the Pause motion button in the nav also pauses the clips (and holds back their download)
+        onMotion(() => { near.forEach(load); previews.forEach(sync); });
       } else {
         previews.forEach(v => v.parentElement.removeChild(v));   // stills only
       }
@@ -1407,7 +1398,7 @@
       const motionBtn = document.querySelector('.motion-toggle');
       if (motionBtn && !reduce) {
         const renderMotion = () => {
-          // the label names the action, so no aria-pressed (same as the previews button)
+          // the label names the action, so no aria-pressed ("Play motion, pressed" reads as the opposite)
           motionBtn.toggleAttribute('data-paused', motion.paused);
           motionBtn.querySelector('.clip-label').textContent = motion.paused ? 'Play motion' : 'Pause motion';
         };
