@@ -479,7 +479,7 @@
       isolation: isolate;
     }
     .row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--card); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--ease); }
-    .row:hover::before { transform: none; }
+    .row:hover::before, .row:focus-visible::before { transform: none; }   /* keyboard focus gets the same fill as hover */
     .row .project-name { transition: transform 0.45s var(--ease); }
     .row:hover .project-name { transform: translateX(10px); }
     .row .go { font-size: 1.4rem; line-height: 1; color: var(--accent); transition: transform 0.45s var(--ease); padding-top: 0.2rem; }
@@ -496,7 +496,8 @@
     }
     .chips a span { font-family: var(--mono); font-size: 0.6875rem; color: var(--muted); transition: color 0.25s; }
     .chips a:hover { transform: translateY(-3px); background: var(--ink); border-color: var(--ink); color: #fff; }
-    .chips a:hover span { color: var(--night-muted); }
+    .chips a:focus-visible { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .chips a:hover span, .chips a:focus-visible span { color: var(--night-muted); }
 
     /* Cursor label over project screenshots */
     .cursor {
