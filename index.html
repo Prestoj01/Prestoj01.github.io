@@ -281,7 +281,10 @@
       transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
       will-change: transform;
     }
-    .snap:hover { transform: rotate(0deg) translateY(-6px) scale(1.02); box-shadow: 0 1px 2px rgba(var(--shadow), 0.08), 0 30px 60px -16px rgba(var(--shadow), 0.35); }
+    /* hover-only lifts on things that aren't links: on touch screens a tap would leave them stuck */
+    @media (hover: hover) {
+      .snap:hover { transform: rotate(0deg) translateY(-6px) scale(1.02); box-shadow: 0 1px 2px rgba(var(--shadow), 0.08), 0 30px 60px -16px rgba(var(--shadow), 0.35); }
+    }
     .snap img { width: 100%; aspect-ratio: 4 / 4.6; object-fit: cover; object-position: 50% 22%; border-radius: 2px; }
     .snap figcaption { padding: 0.65rem 0 0.85rem; text-align: center; font-size: 1.7rem; }
     .tape {
@@ -347,11 +350,13 @@
     }
     /* hover styles live on an inner layer so they don't fight the reveal transform */
     .js .hobby[data-reveal].in { transition: opacity 0.9s var(--ease), transform 0.45s var(--ease), border-color 0.3s, background-color 0.3s, color 0.3s; transition-delay: 0s; }
-    .hobby:hover, .js .hobby[data-reveal].in:hover { transform: translateY(-6px) rotate(-1.5deg); background: var(--primary); border-color: var(--primary); color: #fff; }
-    .hobby:nth-child(even):hover, .js .hobby[data-reveal].in:nth-child(even):hover { transform: translateY(-6px) rotate(1.5deg); }
+    @media (hover: hover) {   /* tiles aren't links, so a tap on a phone shouldn't leave one flipped blue */
+      .hobby:hover, .js .hobby[data-reveal].in:hover { transform: translateY(-6px) rotate(-1.5deg); background: var(--primary); border-color: var(--primary); color: #fff; }
+      .hobby:nth-child(even):hover, .js .hobby[data-reveal].in:nth-child(even):hover { transform: translateY(-6px) rotate(1.5deg); }
+      .hobby:hover .accent { stroke: var(--accent-night); }
+    }
     .hobby svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
     .hobby .accent { stroke: var(--accent); }
-    .hobby:hover .accent { stroke: var(--accent-night); }
     /* icon animations */
     .hobby svg * { transform-box: fill-box; transform-origin: center; animation-play-state: var(--play, running); }
     .i-lift .bar { animation: lift 2.6s var(--ease) infinite; }
