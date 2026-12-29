@@ -1,0 +1,6 @@
+# Everything on prestoj01.github.io may be crawled, including the project sites under it
+# (/weekend-trip-planner/ and the rest), which share this file because it sits at the domain root.
+User-agent: *
+Allow: /
+
+Sitemap: https://prestoj01.github.io/sitemap.xml

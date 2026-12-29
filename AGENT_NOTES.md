@@ -3,6 +3,32 @@
 Notes from the daily code-improvement agent. Newest entry first. The date on the latest entry is
 how the agent decides which repo to work on next.
 
+## 2026-12-29
+
+Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and
+320 px), reduced-motion, Windows high contrast (forced colors) and no-JavaScript (no console errors,
+no sideways overflow, every reveal shown). Full-page pixel diffs against the previous commit with
+the contour seed fixed: the normal look is identical at desktop and phone. Scripted tests for the
+copy button (found by its new name; clipboard allowed and blocked), Tab focus on rows and chips,
+and hover on touch vs mouse contexts. axe-core on `index.html` (normal and forced colors) and
+`404.html`: no violations.
+
+Changes:
+- Windows high contrast: buttons get a border (their background was dropped, leaving bare text)
+  and the pause/play icon is drawn in the system button color. Same button fix on `404.html`.
+- Copy button is named "Copy email address" for screen readers (it was just "Copy").
+- Hobby tiles and the portrait card only lift on devices that can hover, so a tap on a phone no
+  longer leaves a tile stuck blue.
+- Keyboard focus on Earlier work rows and More on GitHub chips shows the same fill as hover.
+- `robots.txt` (allow all, same as before) and `sitemap.xml` so crawlers stop getting the 404 page.
+
+Ideas for later:
+- Font weight trim and self-hosting still need a session that can reach fonts.googleapis.com.
+- If the project sites should appear in the sitemap, list their URLs there (they are in other
+  repos, so it would need updating when one moves).
+- Headless taps don't reproduce sticky hover, so the touch fix was checked by forcing :hover in a
+  touch context; worth a look on a real phone.
+
 ## 2026-12-23
 
 Checks: served the folder locally and loaded it in headless Chromium at desktop, phone (390 and
