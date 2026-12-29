@@ -584,6 +584,14 @@
       .contact h2 em { color: var(--primary) !important; }   /* the pale gold is ~1.3:1 on white paper */
     }
 
+    /* ── HIGH CONTRAST (Windows forced colors): backgrounds and shadows are dropped there, so
+       buttons get a real border and the pause/play icon is drawn in the system button color ── */
+    @media (forced-colors: active) {
+      .btn, .contact .btn-ghost { border: 1.5px solid currentColor; padding: calc(0.95rem - 1.5px) calc(1.6rem - 1.5px); }
+      .clip-icon::before, .clip-icon::after { forced-color-adjust: none; background: ButtonText; }
+      .clip-toggle[data-paused] .clip-icon::before { background: none; border-color: transparent transparent transparent ButtonText; }
+    }
+
     /* ── REDUCED MOTION: everything still, everything visible ── */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
