@@ -30,6 +30,8 @@
     a { color: #0e2233; }
     a:not(.btn):hover { color: #1d5f96; }
     :focus-visible { outline: 2px solid #1d5f96; outline-offset: 3px; border-radius: 3px; }
+    /* Windows high contrast drops the button's background, so give it a border there */
+    @media (forced-colors: active) { .btn { border: 1.5px solid currentColor; padding: calc(0.95rem - 1.5px) calc(1.6rem - 1.5px); } }
   </style>
 </head>
 <body>
